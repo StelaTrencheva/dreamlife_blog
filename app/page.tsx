@@ -1,65 +1,113 @@
 import Image from "next/image";
+import Link from "next/link";
+import { getPosts } from "@/lib/notion";
 
-export default function Home() {
+export default async function Home() {
+  const posts = await getPosts();
+  const latest = posts.slice(0, 3);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
+    <div>
+
+      {/* HERO FULL-WIDTH */}
+      <div className="relative w-full h-72 md:h-96 mb-12 shadow-md">
         <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
+          src="/hero.png"
+          alt="Dreamspace by Stela"
+          fill
+          className="object-cover"
           priority
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+      </div>
+
+      {/* EVERYTHING ELSE CENTERED */}
+      <div className="max-w-3xl mx-auto px-5 py-10">
+
+        {/* INTRO TEXT */}
+        <section className="text-center mb-16">
+          <h1 className="text-3xl font-bold mb-4">Welcome to Dreamspace ✨</h1>
+
+          <p className="text-gray-700 leading-relaxed text-lg max-w-xl mx-auto">
+            This is your corner of the internet to slow down, reflect, and start
+            building a life that feels intentional, aligned, and free.
+            <br /><br />
+            I share stories, tools, and inspiration to help you stop living on
+            autopilot and start creating the life you actually want — one mindful
+            decision at a time.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+        </section>
+
+        {/* FREE PLANNER CTA */}
+        <section className="text-center mb-20">
+          <h2 className="text-2xl font-semibold mb-4">
+            Start your transformation
+          </h2>
+
+          <p className="text-gray-600 mb-6 leading-relaxed max-w-md mx-auto">
+            Download my free Dream Life Planner and take the first step toward
+            clarity, intention, and a life you design — not one you settle into.
+          </p>
+
+          <Link
+            href="/planner"
+            className="inline-block bg-black text-white px-6 py-3 rounded-md text-sm hover:bg-gray-800 transition"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            Get Your Free Planner →
+          </Link>
+        </section>
+
+        {/* LATEST BLOGS */}
+        <section className="mb-16">
+          <h2 className="text-2xl font-bold mb-6 text-center">Latest Posts</h2>
+
+          <div className="flex flex-col gap-8">
+            {latest.map((post) => (
+              <div
+                key={post.slug}
+                className="border rounded-xl p-5 shadow-sm hover:shadow-md transition bg-white"
+              >
+                {/* Cover Image */}
+                {post.cover && (
+                  <div className="relative w-full h-48 mb-4 rounded-lg overflow-hidden">
+                    <Image
+                      src={post.cover}
+                      alt={post.title}
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                )}
+
+                {/* Title */}
+                <h3 className="text-xl font-semibold mb-2">{post.title}</h3>
+
+                {/* Excerpt */}
+                <p className="text-gray-600 text-sm mb-4 leading-relaxed">
+                  {post.content[0]?.plain_text?.slice(0, 130)}…
+                </p>
+
+                {/* Button */}
+                <Link
+                  href={`/blog/${post.slug}`}
+                  className="inline-block text-sm font-medium underline hover:opacity-70"
+                >
+                  Read More →
+                </Link>
+              </div>
+            ))}
+          </div>
+
+          <div className="text-center mt-8">
+            <Link
+              href="/blog"
+              className="inline-block text-sm underline text-gray-700 hover:text-black transition"
+            >
+              View all posts →
+            </Link>
+          </div>
+        </section>
+
+      </div>
     </div>
   );
 }
